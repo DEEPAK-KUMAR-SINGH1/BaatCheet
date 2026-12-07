@@ -1,4 +1,7 @@
+import os
 import smtplib
+
+import requests
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from config import SENDER_EMAIL, APP_PASSWORD
@@ -108,6 +111,24 @@ def send_otp_email(to_email: str, otp: str, purpose: str = "verify"):
     msg["From"]    = f"AI Assistant <{SENDER_EMAIL}>"
     msg["To"]      = to_email
     msg.attach(MIMEText(html, "html"))
+
+    # Render's free tier blocks SMTP ports, so prefer Brevo's HTTPS API when configured.
+    brevo_key = os.getenv("BREVO_API_KEY", "")
+    if brevo_key:
+        sender = os.getenv("BREVO_SENDER_EMAIL", "") or SENDER_EMAIL
+        resp = requests.post(
+            "https://api.brevo.com/v3/smtp/email",
+            headers={"api-key": brevo_key, "accept": "application/json"},
+            json={
+                "sender": {"name": "AI Assistant", "email": sender},
+                "to": [{"email": to_email}],
+                "subject": subject,
+                "htmlContent": html,
+            },
+            timeout=20,
+        )
+        resp.raise_for_status()
+        return
 
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
         server.login(SENDER_EMAIL, APP_PASSWORD)

@@ -6,6 +6,7 @@ Configure an official Telegram bot token from BotFather through TELEGRAM_BOT_TOK
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import logging

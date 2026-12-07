@@ -1,3 +1,6 @@
+export const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+export const apiUrl = (path) => `${API_BASE}${path}`
+
 function getToken() {
   return sessionStorage.getItem('token') || ''
 }
@@ -181,13 +184,13 @@ export const uploadWorkspaceDoc = async (workspace_id, thread_id, file, onProgre
 }
 
 async function get(url) {
-  const res = await fetch(url, { headers: authHeaders() })
+  const res = await fetch(apiUrl(url), { headers: authHeaders() })
   if (!res.ok) throw new Error(await readError(res, `GET ${url} failed`))
   return res.json()
 }
 
 async function getPublic(url) {
-  const res = await fetch(url)
+  const res = await fetch(apiUrl(url))
   if (!res.ok) throw new Error(await readError(res, `GET ${url} failed`))
   return res.json()
 }
@@ -196,7 +199,7 @@ async function post(url, body, withAuth = true) {
   const headers = withAuth
     ? authHeaders()
     : { 'Content-Type': 'application/json' }
-  const res = await fetch(url, {
+  const res = await fetch(apiUrl(url), {
     method: 'POST',
     headers,
     body: JSON.stringify(body),
@@ -207,7 +210,7 @@ async function post(url, body, withAuth = true) {
 }
 
 async function patch(url, body) {
-  const res = await fetch(url, {
+  const res = await fetch(apiUrl(url), {
     method: 'PATCH',
     headers: authHeaders(),
     body: JSON.stringify(body),
@@ -218,7 +221,7 @@ async function patch(url, body) {
 }
 
 async function del(url) {
-  const res = await fetch(url, {
+  const res = await fetch(apiUrl(url), {
     method: 'DELETE',
     headers: authHeaders(),
   })
@@ -228,7 +231,7 @@ async function del(url) {
 }
 
 async function* streamEvents(url, body, signal) {
-  const res = await fetch(url, {
+  const res = await fetch(apiUrl(url), {
     method: 'POST',
     headers: authHeaders(),
     body: JSON.stringify(body),
@@ -252,7 +255,7 @@ async function* streamEvents(url, body, signal) {
 function xhrUpload(url, form, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', url)
+    xhr.open('POST', apiUrl(url))
     xhr.setRequestHeader('Authorization', `Bearer ${getToken()}`)
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable && onProgress) {

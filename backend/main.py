@@ -267,6 +267,15 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/health/db")
+def health_db():
+    """Touches the database; used by the keepalive workflow so Supabase free does not pause."""
+    import db
+
+    db.execute("SELECT 1", fetch="one")
+    return {"status": "ok", "db": "ok"}
+
+
 @app.get("/")
 def root():
     return {"message": "AI Chatbot API is running"}

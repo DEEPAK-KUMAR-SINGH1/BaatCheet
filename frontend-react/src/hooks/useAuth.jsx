@@ -1,3 +1,4 @@
+import { apiUrl } from '../api/client'
 import { useState, useEffect, createContext, useContext } from 'react'
 
 const AuthContext = createContext(null)
@@ -19,7 +20,7 @@ export function AuthProvider({ children }) {
 
     if (!savedToken) { setLoading(false); return }
 
-    fetch('/auth/me/stats', {
+    fetch(apiUrl('/auth/me/stats'), {
       headers: { Authorization: `Bearer ${savedToken}` }
     })
       .then(res => {
@@ -76,7 +77,7 @@ export function AuthProvider({ children }) {
 
   const refreshStats = () => {
     if (!token) return
-    fetch('/auth/me/stats', {
+    fetch(apiUrl('/auth/me/stats'), {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(r => r.ok ? r.json() : null)

@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: baatcheet-api
+    runtime: python
+    plan: free
+    rootDir: .
+    buildCommand: pip install -r requirements.txt
+    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: false   # GitHub Actions triggers the deploy via Deploy Hook after CI passes
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      # Secrets: set these in the Render dashboard (sync: false = not stored in git)
+      - { key: DATABASE_URL, sync: false }
+      - { key: JWT_SECRET, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: MISTRAL_API_KEY, sync: false }
+      - { key: LANGCHAIN_API_KEY, sync: false }
+      - { key: CORS_ORIGINS, sync: false }
+      - { key: FRONTEND_URL, sync: false }
+      - { key: GOOGLE_OAUTH_CLIENT_ID, sync: false }
+      - { key: GOOGLE_OAUTH_CLIENT_SECRET, sync: false }
+      - { key: GMAIL_REDIRECT_URI, sync: false }
+      - { key: GOOGLE_DRIVE_REDIRECT_URI, sync: false }
+      - { key: YOUTUBE_REDIRECT_URI, sync: false }
